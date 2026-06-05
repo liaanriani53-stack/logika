@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIA QUIZ MASTER</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+<style>
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins',sans-serif;
+}
+
+body{
+background:#050816;
+color:white;
+overflow-x:hidden;
+}
+
+body::before{
+content:'';
+position:fixed;
+width:100%;
+height:100%;
+background:
+radial-gradient(circle at top,#00AEEF22,transparent 50%),
+radial-gradient(circle at bottom,#5CE1FF11,transparent 50%);
+z-index:-1;
+}
+
+.hero{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+text-align:center;
+padding:20px;
+}
+
+.glass{
+background:rgba(255,255,255,.05);
+backdrop-filter:blur(15px);
+padding:40px;
+border-radius:25px;
+width:90%;
+max-width:800px;
+border:1px solid rgba(255,255,255,.1);
+box-shadow:0 0 30px #00aeef33;
+}
+
+h1{
+font-size:65px;
+color:#5CE1FF;
+text-shadow:0 0 20px #5CE1FF;
+}
+
+.tagline{
+margin-top:10px;
+font-size:22px;
+color:#ddd;
+}
+
+#clock{
+margin-top:20px;
+font-size:30px;
+font-weight:bold;
+color:#00AEEF;
+}
+
+button{
+margin-top:25px;
+padding:15px 35px;
+border:none;
+border-radius:50px;
+background:#00AEEF;
+color:white;
+font-size:18px;
+cursor:pointer;
+}
+
+.quiz{
+display:none;
+padding:40px;
+max-width:900px;
+margin:auto;
+}
+
+.card{
+background:rgba(255,255,255,.05);
+padding:25px;
+border-radius:20px;
+box-shadow:0 0 20px #00aeef22;
+}
+
+.question{
+font-size:24px;
+margin-bottom:20px;
+}
+
+.option{
+background:#111827;
+padding:15px;
+margin:10px 0;
+border-radius:12px;
+cursor:pointer;
+transition:.3s;
+}
+
+.option:hover{
+background:#00AEEF;
+}
+
+#result{
+margin-top:20px;
+font-weight:bold;
+font-size:20px;
+}
+
+.score{
+margin-bottom:20px;
+color:#5CE1FF;
+}
+
+footer{
+text-align:center;
+padding:30px;
+color:#aaa;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hero" id="home">
+<div class="glass">
+
+<h1>LIA QUIZ MASTER</h1>
+
+<p class="tagline">
+Think Before You Answer
+</p>
+
+<div id="clock"></div>
+
+<br>
+
+<audio controls loop>
+<source src="https://files.catbox.moe/6pv9t8.mp3" type="audio/mpeg">
+</audio>
+
+<br>
+
+<button onclick="startQuiz()">
+START CHALLENGE
+</button>
+
+</div>
+</div>
+
+<div class="quiz" id="quiz">
+
+<div class="score">
+🏆 Score : <span id="score">0</span>
+</div>
+
+<div class="card">
+
+<div class="question" id="question">
+Loading...
+</div>
+
+<div id="options"></div>
+
+<div id="result"></div>
+
+</div>
+
+</div>
+
+<footer>
+🔥 "Legenda tidak lahir dari tebakan. Mereka lahir dari pemikiran."
+</footer>
+
+<script>
+
+function updateClock(){
+document.getElementById("clock").innerHTML=
+new Date().toLocaleTimeString("id-ID");
+}
+
+setInterval(updateClock,1000);
+updateClock();
+
+const questions=[
+
+{
+q:"Semakin banyak diambil, semakin besar aku. Aku apa?",
+o:["Rumah","Lubang","Jalan","Kotak"],
+a:1
+},
+
+{
+q:"Kamu punya satu korek api dan masuk ruangan gelap berisi lilin, lampu minyak, dan kompor. Apa yang pertama kali dinyalakan?",
+o:["Lilin","Lampu","Kompor","Korek api"],
+a:3
+},
+
+{
+q:"Mana yang lebih penting dalam persahabatan?",
+o:["Popularitas","Kepercayaan","Uang","Gengsi"],
+a:1
+},
+
+{
+q:"Jika semua mawar adalah bunga, apakah semua bunga adalah mawar?",
+o:["Ya","Tidak","Kadang","Tidak tahu"],
+a:1
+},
+
+{
+q:"Apa yang naik tetapi tidak pernah turun?",
+o:["Usia","Mobil","Tangga","Balon"],
+a:0
+}
+
+];
+
+let current=0;
+let score=0;
+
+function startQuiz(){
+document.getElementById("home").style.display="none";
+document.getElementById("quiz").style.display="block";
+showQuestion();
+}
+
+function showQuestion(){
+
+if(current>=questions.length){
+
+let rank="Beginner";
+
+if(score>=40) rank="Quiz Legend";
+else if(score>=30) rank="Master Thinker";
+else if(score>=20) rank="Smart Thinker";
+
+document.getElementById("quiz").innerHTML=
+`
+<div class="card">
+<h2>🎉 Quiz Selesai</h2>
+<br>
+<p>Score: ${score}</p>
+<p>Rank: ${rank}</p>
+</div>
+`;
+
+return;
+}
+
+const q=questions[current];
+
+document.getElementById("question").innerText=q.q;
+
+let html="";
+
+q.o.forEach((opt,index)=>{
+html+=`
+<div class="option"
+onclick="checkAnswer(${index})">
+${opt}
+</div>
+`;
+});
+
+document.getElementById("options").innerHTML=html;
+document.getElementById("result").innerHTML="";
+}
+
+function checkAnswer(index){
+
+if(index===questions[current].a){
+
+score+=10;
+
+document.getElementById("result").innerHTML=
+"🏆 Benar! Logikamu bekerja dengan baik.";
+
+}else{
+
+document.getElementById("result").innerHTML=
+"🔥 Jangan asal menebak. Berpikirlah sebelum memilih.";
+}
+
+document.getElementById("score").innerText=score;
+
+setTimeout(()=>{
+current++;
+showQuestion();
+},1500);
+}
+</script>
+
+</body>
+</html>
